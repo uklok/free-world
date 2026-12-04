@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-import './interfaces/IFWGateway.sol';
+import "./interfaces/IFWGateway.sol";
 
 import {FunctionsClient} from "@chainlink/contracts/src/v0.8/functions/dev/v1_0_0/FunctionsClient.sol";
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
@@ -38,11 +38,12 @@ contract FWGateway is IFWGateway, FunctionsClient, AccessControl {
         return _donId;
     }
 
-// ---------------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------------------------------
     modifier onlySource(bytes32 requestId) {
-        if (unprocessed_responses[requestId].source != _msgSender()) {revert OnlySameSourceAllowed(requestId);}
+        if (unprocessed_responses[requestId].source != _msgSender()) revert OnlySameSourceAllowed(requestId);
         _;
     }
+
     /**
      * @notice Triggers an on-demand Functions request using remote encrypted secrets
      * @param source JavaScript source code
@@ -61,7 +62,7 @@ contract FWGateway is IFWGateway, FunctionsClient, AccessControl {
         bytes[] calldata bytesArgs,
         uint64 subscriptionId,
         uint32 callbackGasLimit
-    ) external onlyRole(CLIENT_ROLE){
+    ) external onlyRole(CLIENT_ROLE) {
         FunctionsRequest.Request memory req; // Struct API reference: https://docs.chain.link/chainlink-functions/api-reference/functions-request
         req.initializeRequest(FunctionsRequest.Location.Inline, FunctionsRequest.CodeLanguage.JavaScript, source);
         req.secretsLocation = secretsLocation;
@@ -99,8 +100,12 @@ contract FWGateway is IFWGateway, FunctionsClient, AccessControl {
      * @param requestId The request ID, returned by sendRequest()
      * @return response FWGatewayResponse
      */
-    function getResponse(bytes32 requestId, bool remove) external onlySource(requestId) returns (FWGatewayResponse memory response) {
+    function getResponse(bytes32 requestId, bool remove)
+        external
+        onlySource(requestId)
+        returns (FWGatewayResponse memory response)
+    {
         response = unprocessed_responses[requestId];
-        if (remove) {delete unprocessed_responses[requestId];}
+        if (remove) delete unprocessed_responses[requestId];
     }
 }

@@ -2,13 +2,44 @@
 pragma solidity ^0.8.0;
 
 interface IFreeWorldElectionRegistry {
-    enum FWOScope {LOCAL, REGIONAL, NATIONAL, INTERNATIONAL}
-    enum FWOType {CUSTODIAL, NON_CUSTODIAL, OTHER}
-    enum FWOUnit {COUNTRY, REGION, PROVINCE, STATE, CITY, OTHER}
-    enum FWOMintProcess {MINT, MINT_AND_BURN, MINT_AND_LOCK}
-    enum FWOMintType {FIXED, DYNAMIC, SIMPLE, ARTISTIC, OTHER}
+    enum FWOScope {
+        LOCAL,
+        REGIONAL,
+        NATIONAL,
+        INTERNATIONAL
+    }
+    enum FWOType {
+        CUSTODIAL,
+        NON_CUSTODIAL,
+        OTHER
+    }
+    enum FWOUnit {
+        COUNTRY,
+        REGION,
+        PROVINCE,
+        STATE,
+        CITY,
+        OTHER
+    }
+    enum FWOMintProcess {
+        MINT,
+        MINT_AND_BURN,
+        MINT_AND_LOCK
+    }
+    enum FWOMintType {
+        FIXED,
+        DYNAMIC,
+        SIMPLE,
+        ARTISTIC,
+        OTHER
+    }
 
-    enum FWOStatus {CREATED, DEPLOYED, COMPLETED, REMOVED}
+    enum FWOStatus {
+        CREATED,
+        DEPLOYED,
+        COMPLETED,
+        REMOVED
+    }
 
     struct FWODetails {
         uint256 start;
@@ -29,10 +60,10 @@ interface IFreeWorldElectionRegistry {
         address contractAddress; // if 0x0 then it is not deployed
     }
 
-    event FWOCreated(address indexed user, uint tokenId);
-    event FWOUpdated(address indexed user, uint tokenId);
-    event FWORemoved(address indexed user, uint tokenId);
-    event FWODeployed(address indexed user, uint tokenId);
+    event FWOCreated(address indexed user, uint256 tokenId);
+    event FWOUpdated(address indexed user, uint256 tokenId);
+    event FWORemoved(address indexed user, uint256 tokenId);
+    event FWODeployed(address indexed user, uint256 tokenId);
 
     /**
      * @dev Indicates a `user` sent an invalid `signature` for the `data`.
@@ -64,9 +95,13 @@ interface IFreeWorldElectionRegistry {
 
     error FWOCantTransferToUnverifiedUser(address user);
 
-    function create(bytes calldata data, bytes calldata signature, string memory uri) external returns (uint256, uint256);
+    function create(bytes calldata data, bytes calldata signature, string memory uri)
+        external
+        returns (uint256, uint256);
 
-    function update(uint256 tokenId, bytes calldata data, bytes calldata signature, string memory uri) external returns (uint256, uint256);
+    function update(uint256 tokenId, bytes calldata data, bytes calldata signature, string memory uri)
+        external
+        returns (uint256, uint256);
 
     function remove(uint256 tokenId) external;
 

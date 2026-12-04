@@ -31,7 +31,6 @@ interface IFreeWorldUserRegistry {
      */
     error AlreadyVerifiedUser(address user);
 
-
     function register() external; // only each user can register itself
     function unregister() external; // only each user can unregister itself
     function verify(address user) external; // only the related authority can verify a user (e.g. a government, a bank, etc.). In this case, the authority is the parent contract.

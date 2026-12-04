@@ -1,6 +1,31 @@
 ![Free World Logo](./logo.png?raw=true)
 # [English](README.md) | [Español](README.es.md)
 
+## Desarrollo local
+
+Free World usa [Foundry](https://getfoundry.sh/) para los contratos
+inteligentes y Scaffold-ETH 2 / Next.js para la aplicación web. Instala Node.js
+18 o superior, Yarn 3.2.3 (incluido en este repositorio) y Foundry 1.10.1 o superior.
+
+```bash
+yarn install --immutable
+yarn compile
+yarn test
+```
+
+Ejecuta el entorno local completo en tres terminales:
+
+```bash
+yarn chain
+yarn deploy
+yarn start
+```
+
+`yarn chain` inicia Anvil en el puerto 8545. `yarn deploy` despliega los
+registros y `FreeWorld`, y luego regenera
+`packages/nextjs/contracts/deployedContracts.ts` desde los artefactos de
+Foundry. La aplicación Next.js queda disponible en http://localhost:3000.
+
 ## Inspiración
 
 La evolución de la tecnología ha sido crucial en la conformación de la historia humana. Desde la invención de la rueda, que revolucionó el transporte y la agricultura, hasta la imprenta, que democratizó el conocimiento y estimuló el Renacimiento, la tecnología ha sido repetidamente el catalizador de cambios monumentales en la sociedad. Considera el papel de la máquina de vapor en la Revolución Industrial, alterando drásticamente economías y estilos de vida, o cómo la llegada de internet ha conectado al mundo de maneras anteriormente inimaginables. Siempre ha sido sobre empujar los límites de la capacidad humana y el avance social. En el corazón de esta evolución yace un objetivo fundamental: crear un entorno armónico donde cada individuo tenga igualdad de oportunidades. Esta visión ha sido la fuerza impulsora detrás de innumerables innovaciones, pero el desafío central de lograr una verdadera armonía social sigue vigente. En esta era de crecimiento tecnológico sin precedentes, es tiempo de enfocarnos en la raíz de nuestra sociedad – la política y gobernanza – y reimaginarlas con herramientas transformadoras. "Free World" nace de esta aspiración, para aprovechar la tecnología no solo como una herramienta, sino como un catalizador para una transformación social global.

@@ -2,7 +2,11 @@
 pragma solidity ^0.8.0;
 
 interface IFWGatewayClient {
-    enum FWResponseState {Sent, Success, Error}
+    enum FWResponseState {
+        Sent,
+        Success,
+        Error
+    }
 
     struct FWGatewayResponse {
         address source;

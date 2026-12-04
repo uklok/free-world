@@ -33,19 +33,21 @@ contract FreeWorld is IFreeWorld, ERC20, ERC20Burnable, AccessControl, ERC20Perm
     address[] public deployedElections;
 
     constructor(address defaultAdmin, address payable _users, address payable _elections)
-    ERC20("Free World", "FWC")
-    ERC20Permit("Free World")
+        ERC20("Free World", "FWC")
+        ERC20Permit("Free World")
     {
         _grantRole(DEFAULT_ADMIN_ROLE, defaultAdmin);
         users = _users != address(0) ? FreeWorldUserRegistry(_users) : new FreeWorldUserRegistry(address(this));
-        elections = _elections != address(0) ? FreeWorldElectionRegistry(_elections) : new FreeWorldElectionRegistry(address(this));
+        elections = _elections != address(0)
+            ? FreeWorldElectionRegistry(_elections)
+            : new FreeWorldElectionRegistry(address(this));
 
         _grantRole(ELECTION_REGISTRY, address(elections));
     }
-// ---------------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------------------------------
     modifier verifiedUser() {
         address userAddress = _msgSender();
-        if (!users.isVerified(userAddress)) {revert IFreeWorldUserRegistry.NotVerifiedUser(userAddress);}
+        if (!users.isVerified(userAddress)) revert IFreeWorldUserRegistry.NotVerifiedUser(userAddress);
         _;
     }
 
@@ -53,13 +55,16 @@ contract FreeWorld is IFreeWorld, ERC20, ERC20Burnable, AccessControl, ERC20Perm
         address userAddress = _msgSender();
         uint256 activeTokenId = activeElections[userAddress];
 
-        if (elections.ownerOf(tokenId) != userAddress) { revert IFreeWorldElectionRegistry.FWOUnauthorizedUser(tokenId, userAddress); }
-        if (activeTokenId == 0) { revert IFreeWorldElectionRegistry.FWONoActiveElection(); }
-        if (activeTokenId != tokenId) { revert IFreeWorldElectionRegistry.FWOInvalidTokenId(tokenId); }
+        if (elections.ownerOf(tokenId) != userAddress) {
+            revert IFreeWorldElectionRegistry.FWOUnauthorizedUser(tokenId, userAddress);
+        }
+        if (activeTokenId == 0) revert IFreeWorldElectionRegistry.FWONoActiveElection();
+        if (activeTokenId != tokenId) revert IFreeWorldElectionRegistry.FWOInvalidTokenId(tokenId);
 
         _;
     }
-// ---------------------------------------------------------------------------------------------------------------------
+
+    // ---------------------------------------------------------------------------------------------------------------------
     /**
      * @dev Returns the total minted tokens.
      */
@@ -77,13 +82,13 @@ contract FreeWorld is IFreeWorld, ERC20, ERC20Burnable, AccessControl, ERC20Perm
      * @param amount The amount of tokens to mint.
      */
     function mintTo(address to, uint256 amount) public payable {
-        uint cost = amount * MINT_PRICE / 1 ether;
+        uint256 cost = amount * MINT_PRICE / 1 ether;
 
-        if (_totalMinted == MAX_SUPPLY) {revert FWCMaxSupplyCapped();}
-        if (_totalMinted + amount > MAX_SUPPLY) {revert FWCMintExceedsMaxSupply(MAX_SUPPLY - _totalMinted);}
-        if (amount < MIN_SUPPLY_PER_MINT) {revert FWCMinSupplyPerMintNotMet(MIN_SUPPLY_PER_MINT);}
-        if (amount > MAX_SUPPLY_PER_MINT) {revert FWCMaxSupplyPerMintExceeded(MAX_SUPPLY_PER_MINT);}
-        if (msg.value != cost) {revert FWCMintPriceNotMet(msg.value);}
+        if (_totalMinted == MAX_SUPPLY) revert FWCMaxSupplyCapped();
+        if (_totalMinted + amount > MAX_SUPPLY) revert FWCMintExceedsMaxSupply(MAX_SUPPLY - _totalMinted);
+        if (amount < MIN_SUPPLY_PER_MINT) revert FWCMinSupplyPerMintNotMet(MIN_SUPPLY_PER_MINT);
+        if (amount > MAX_SUPPLY_PER_MINT) revert FWCMaxSupplyPerMintExceeded(MAX_SUPPLY_PER_MINT);
+        if (msg.value != cost) revert FWCMintPriceNotMet(msg.value);
 
         _mint(to, amount);
 
@@ -105,22 +110,29 @@ contract FreeWorld is IFreeWorld, ERC20, ERC20Burnable, AccessControl, ERC20Perm
     function _mintWhenCostMet(uint256 amount) internal {
         uint256 creationCost = amount * MINT_PRICE / 1 ether;
 
-        if (msg.value == creationCost) { mint(amount); }
+        if (msg.value == creationCost) mint(amount);
     }
 
-// ---------------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------------------------------
     function verifyUser(address userAddress) public onlyRole(getRoleAdmin(USERS_REGISTRY)) {
         users.verify(userAddress);
     }
 
-// ---------------------------------------------------------------------------------------------------------------------
-    function createElection(bytes calldata data, bytes calldata signature, string memory uri) public payable verifiedUser returns (uint256, uint256) {
+    // ---------------------------------------------------------------------------------------------------------------------
+    function createElection(bytes calldata data, bytes calldata signature, string memory uri)
+        public
+        payable
+        verifiedUser
+        returns (uint256, uint256)
+    {
         address userAddress = _msgSender();
         uint256 activeTokenId = activeElections[userAddress];
         if (activeTokenId != 0) {
             IFreeWorldElectionRegistry.FWOToken memory token = elections.tokenDetails(activeTokenId);
-            if (token.status == IFreeWorldElectionRegistry.FWOStatus.COMPLETED
-                || token.status == IFreeWorldElectionRegistry.FWOStatus.REMOVED) {
+            if (
+                token.status == IFreeWorldElectionRegistry.FWOStatus.COMPLETED
+                    || token.status == IFreeWorldElectionRegistry.FWOStatus.REMOVED
+            ) {
                 delete activeElections[userAddress];
             } else {
                 revert IFreeWorldElectionRegistry.FWOActiveElectionAlreadyExists(activeTokenId);
@@ -136,7 +148,12 @@ contract FreeWorld is IFreeWorld, ERC20, ERC20Burnable, AccessControl, ERC20Perm
         return (deploymentCost, tokenId);
     }
 
-    function updateElection(uint256 currentTokenId, bytes calldata data, bytes calldata signature, string memory uri) public payable validElection(currentTokenId) returns (uint256, uint256) {
+    function updateElection(uint256 currentTokenId, bytes calldata data, bytes calldata signature, string memory uri)
+        public
+        payable
+        validElection(currentTokenId)
+        returns (uint256, uint256)
+    {
         _mintWhenCostMet(MIN_SUPPLY_PER_MINT);
         transfer(address(elections), UPDATE_FWO_FEE);
 
@@ -192,7 +209,7 @@ contract FreeWorld is IFreeWorld, ERC20, ERC20Burnable, AccessControl, ERC20Perm
         return token.cost;
     }
 
-// ---------------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------------------------------
     function withdraw(address to) public onlyRole(DEFAULT_ADMIN_ROLE) {
         uint256 balance = address(this).balance;
         payable(to).transfer(balance);

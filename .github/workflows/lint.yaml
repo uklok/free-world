@@ -10,28 +10,39 @@ on:
 
 jobs:
   ci:
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      matrix:
-        os: [ubuntu-latest]
-        node: [16.x]
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
-        uses: actions/checkout@master
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Setup node env
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
-          cache : yarn
+          node-version: 18.x
+          cache: yarn
+
+      - name: Setup Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.10.1
 
       - name: Install dependencies
         run: yarn install --immutable
 
-      - name: Run hardhat node, deploy contracts (& generate contracts typescript output)
-        run: yarn chain & yarn deploy 
+      - name: Check Foundry formatting
+        run: yarn foundry:lint
+
+      - name: Run Foundry tests
+        run: yarn test
+
+      - name: Run Anvil and deploy contracts
+        run: |
+          anvil --host 127.0.0.1 --chain-id 31337 > /tmp/anvil.log 2>&1 &
+          until cast block-number --rpc-url http://127.0.0.1:8545; do sleep 1; done
+          yarn deploy
 
       - name: Run nextjs lint
         run: yarn next:lint --max-warnings=0
@@ -39,5 +50,5 @@ jobs:
       - name: Check typings on nextjs
         run: yarn next:check-types
 
-      - name: Run hardhat lint
-        run: yarn hardhat:lint --max-warnings=0
+      - name: Build Next.js
+        run: yarn workspace @se-2/nextjs build
