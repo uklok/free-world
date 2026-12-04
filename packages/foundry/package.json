@@ -6,7 +6,7 @@
     "account": "cast wallet new",
     "chain": "anvil --host 0.0.0.0 --chain-id 31337",
     "compile": "forge build",
-    "deploy": "forge script script/DeployFreeWorld.s.sol:DeployFreeWorld --rpc-url ${RPC_URL:-http://127.0.0.1:8545} --broadcast && node scripts/generateDeployments.mjs",
+    "deploy": "forge script script/DeployFreeWorld.s.sol:DeployFreeWorld --rpc-url ${RPC_URL:-http://127.0.0.1:8545} --broadcast && node scripts/generateDeployments.mjs && yarn workspace @se-2/nextjs prettier --write contracts/deployedContracts.ts",
     "fork": "anvil --host 0.0.0.0 --fork-url ${FORK_URL:?Set FORK_URL}",
     "format": "forge fmt",
     "lint": "forge fmt --check",
