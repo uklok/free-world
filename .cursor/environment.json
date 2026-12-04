@@ -1,0 +1,5 @@
+{
+  "name": "Free World — Foundry",
+  "install": "set -euo pipefail\nexport PATH=\"$HOME/.foundry/bin:$PATH\"\nif ! command -v foundryup >/dev/null; then curl -L https://foundry.paradigm.xyz | bash; fi\nfoundryup --install 1.10.1\ngit submodule update --init --recursive\ncorepack enable\nyarn install --immutable\nyarn compile",
+  "start": "set -euo pipefail\nexport PATH=\"$HOME/.foundry/bin:$PATH\"\nif ! cast chain-id --rpc-url http://127.0.0.1:8545 >/dev/null 2>&1; then yarn chain > /tmp/anvil.log 2>&1 & fi\nuntil cast chain-id --rpc-url http://127.0.0.1:8545 >/dev/null 2>&1; do echo 'waiting for Anvil...'; sleep 2; done\nyarn deploy\nyarn start"
+}
