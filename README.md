@@ -1,6 +1,31 @@
 ![Free World Logo](./logo.png?raw=true)
 # [English](README.md) | [Español](README.es.md)
 
+## Local development
+
+Free World uses [Foundry](https://getfoundry.sh/) for smart contracts and
+Scaffold-ETH 2 / Next.js for the web application. Install Node.js 18, Yarn
+3.2.3 (included in this repository), and Foundry 1.10.1 or newer.
+
+```bash
+yarn install --immutable
+yarn compile
+yarn test
+```
+
+Run the complete local stack in three terminals:
+
+```bash
+yarn chain
+yarn deploy
+yarn start
+```
+
+`yarn chain` starts Anvil on port 8545. `yarn deploy` deploys the registries
+and `FreeWorld`, then regenerates
+`packages/nextjs/contracts/deployedContracts.ts` from Foundry artifacts. The
+Next.js application runs on http://localhost:3000.
+
 ## Inspiration
 
 The evolution of technology has been pivotal in shaping human history. From the invention of the wheel, which revolutionized transportation and agriculture, to the printing press, which democratized knowledge and spurred the Renaissance, technology has repeatedly been the catalyst for monumental shifts in society. Consider the steam engine's role in the Industrial Revolution, drastically altering economies and lifestyles, or how the advent of the internet has connected the world in ways previously unimaginable. has always been about pushing the boundaries of human capability and societal advancement. At the heart of this evolution lies a fundamental goal: to create a harmonious environment where every individual has equal opportunities. This vision has been the driving force behind countless innovations, yet the core challenge of achieving true societal harmony remains. In this era of unprecedented technological growth, it's time to focus on the root of our society – politics and governance – and reimagine them with transformative tools. "Free World" is born from this aspiration, to leverage technology not just as a tool, but as a catalyst for a global societal transformation.

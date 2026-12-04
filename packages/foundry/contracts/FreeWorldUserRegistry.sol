@@ -38,13 +38,13 @@ contract FreeWorldUserRegistry is IFreeWorldUserRegistry, ERC721, AccessControl 
         _grantRole(VERIFIER_ROLE, parentAddress);
     }
 
-// ---------------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------------------------------
     modifier verifiedUser(address userAddress) {
-        if (!isVerified(userAddress)) { revert NotVerifiedUser(userAddress); }
+        if (!isVerified(userAddress)) revert NotVerifiedUser(userAddress);
         _;
     }
 
-// ---------------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------------------------------
     /**
      * @dev User Registration
      * @notice Anyone could register but only once.
@@ -106,7 +106,7 @@ contract FreeWorldUserRegistry is IFreeWorldUserRegistry, ERC721, AccessControl 
         minted[to] = true;
     }
 
-// ---------------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------------------------------
     /**
      * @dev User Verification
      *
@@ -117,7 +117,7 @@ contract FreeWorldUserRegistry is IFreeWorldUserRegistry, ERC721, AccessControl 
     }
 
     function isVerified(address userAddress) public view returns (bool) {
-        if (!isRegistered(userAddress)) { revert NotRegisteredUser(userAddress); }
+        if (!isRegistered(userAddress)) revert NotRegisteredUser(userAddress);
 
         return verified[userAddress];
     }
@@ -126,7 +126,7 @@ contract FreeWorldUserRegistry is IFreeWorldUserRegistry, ERC721, AccessControl 
         return _nextTokenId;
     }
 
-// ---------------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------------------------------
     /**
      * @dev Transfer is disabled. (override ERC721)
      */
@@ -138,7 +138,7 @@ contract FreeWorldUserRegistry is IFreeWorldUserRegistry, ERC721, AccessControl 
         super.transferFrom(from, to, tokenId);
     }
 
-// ---------------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------------------------------
     function withdraw(address to) public onlyRole(DEFAULT_ADMIN_ROLE) {
         uint256 balance = address(this).balance;
         payable(to).transfer(balance);

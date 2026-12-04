@@ -30,7 +30,6 @@ interface IFreeWorld {
      */
     error FWCMaxSupplyPerMintExceeded(uint256 amount);
 
-
     function mintTo(address to, uint256 amount) external payable;
     function mint(uint256 amount) external payable;
 }
