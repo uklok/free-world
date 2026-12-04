@@ -4,7 +4,7 @@
 ## Local development
 
 Free World uses [Foundry](https://getfoundry.sh/) for smart contracts and
-Scaffold-ETH 2 / Next.js for the web application. Install Node.js 18, Yarn
+Scaffold-ETH 2 / Next.js for the web application. Install Node.js 18 or newer, Yarn
 3.2.3 (included in this repository), and Foundry 1.10.1 or newer.
 
 ```bash

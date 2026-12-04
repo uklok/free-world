@@ -5,7 +5,7 @@
 
 Free World usa [Foundry](https://getfoundry.sh/) para los contratos
 inteligentes y Scaffold-ETH 2 / Next.js para la aplicación web. Instala Node.js
-18, Yarn 3.2.3 (incluido en este repositorio) y Foundry 1.10.1 o superior.
+18 o superior, Yarn 3.2.3 (incluido en este repositorio) y Foundry 1.10.1 o superior.
 
 ```bash
 yarn install --immutable
