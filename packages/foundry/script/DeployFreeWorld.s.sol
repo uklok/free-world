@@ -8,14 +8,17 @@ import {FreeWorldElectionRegistry} from "../contracts/FreeWorldElectionRegistry.
 import {FreeWorldUserRegistry} from "../contracts/FreeWorldUserRegistry.sol";
 
 contract DeployFreeWorld is Script {
+    error MissingDeployerPrivateKey(uint256 chainId);
+
     uint256 private constant DEFAULT_ANVIL_PRIVATE_KEY =
         0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80;
+    uint256 private constant LOCAL_CHAIN_ID = 31337;
 
     function run()
         external
         returns (FreeWorldUserRegistry users, FreeWorldElectionRegistry elections, FreeWorld freeWorld)
     {
-        uint256 deployerPrivateKey = vm.envOr("DEPLOYER_PRIVATE_KEY", DEFAULT_ANVIL_PRIVATE_KEY);
+        uint256 deployerPrivateKey = _deployerPrivateKey();
         address deployer = vm.addr(deployerPrivateKey);
 
         vm.startBroadcast(deployerPrivateKey);
@@ -34,6 +37,18 @@ contract DeployFreeWorld is Script {
         console2.log("FreeWorldUserRegistry deployed at", address(users));
         console2.log("FreeWorldElectionRegistry deployed at", address(elections));
         console2.log("FreeWorld deployed at", address(freeWorld));
+    }
+
+    function _deployerPrivateKey() private view returns (uint256) {
+        if (vm.envExists("DEPLOYER_PRIVATE_KEY")) {
+            return vm.envUint("DEPLOYER_PRIVATE_KEY");
+        }
+
+        if (block.chainid != LOCAL_CHAIN_ID) {
+            revert MissingDeployerPrivateKey(block.chainid);
+        }
+
+        return DEFAULT_ANVIL_PRIVATE_KEY;
     }
 
     function _writeDeployment(FreeWorldUserRegistry users, FreeWorldElectionRegistry elections, FreeWorld freeWorld)

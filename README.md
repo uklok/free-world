@@ -26,6 +26,18 @@ and `FreeWorld`, then regenerates
 `packages/nextjs/contracts/deployedContracts.ts` from Foundry artifacts. The
 Next.js application runs on http://localhost:3000.
 
+The standard Anvil chain (`31337`) uses its well-known first development
+account. Any other chain fails before deployment unless
+`DEPLOYER_PRIVATE_KEY` is explicitly available in the environment:
+
+```bash
+RPC_URL=https://your-rpc.example yarn deploy
+```
+
+Populate `DEPLOYER_PRIVATE_KEY` through the shell's secret provider first.
+Do not write deployment keys to repository files, deployment manifests,
+command arguments, shell history, or container image layers.
+
 ## Inspiration
 
 The evolution of technology has been pivotal in shaping human history. From the invention of the wheel, which revolutionized transportation and agriculture, to the printing press, which democratized knowledge and spurred the Renaissance, technology has repeatedly been the catalyst for monumental shifts in society. Consider the steam engine's role in the Industrial Revolution, drastically altering economies and lifestyles, or how the advent of the internet has connected the world in ways previously unimaginable. has always been about pushing the boundaries of human capability and societal advancement. At the heart of this evolution lies a fundamental goal: to create a harmonious environment where every individual has equal opportunities. This vision has been the driving force behind countless innovations, yet the core challenge of achieving true societal harmony remains. In this era of unprecedented technological growth, it's time to focus on the root of our society – politics and governance – and reimagine them with transformative tools. "Free World" is born from this aspiration, to leverage technology not just as a tool, but as a catalyst for a global societal transformation.

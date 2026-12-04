@@ -10,11 +10,12 @@ const contractNames = [
   "FreeWorldElectionRegistry",
   "FreeWorldUserRegistry",
 ];
+const addressPattern = /^0x[0-9a-fA-F]{40}$/;
 
 const deploymentFiles = fs
   .readdirSync(deploymentDir)
   .filter(file => file.endsWith(".json"))
-  .sort();
+  .sort((left, right) => left.localeCompare(right, "en", { numeric: true }));
 
 if (deploymentFiles.length === 0) {
   throw new Error("No Foundry deployments found. Run `yarn deploy` first.");
@@ -23,13 +24,22 @@ if (deploymentFiles.length === 0) {
 const deployedContracts = {};
 
 for (const deploymentFile of deploymentFiles) {
-  const deployment = JSON.parse(
-    fs.readFileSync(path.join(deploymentDir, deploymentFile), "utf8"),
-  );
+  const deploymentPath = path.join(deploymentDir, deploymentFile);
+  const deployment = JSON.parse(fs.readFileSync(deploymentPath, "utf8"));
   const chainId = Number(deployment.chainId);
 
-  if (!Number.isSafeInteger(chainId)) {
+  if (!Number.isSafeInteger(chainId) || chainId <= 0) {
     throw new Error(`Invalid chainId in ${deploymentFile}`);
+  }
+
+  if (deploymentFile !== `${chainId}.json`) {
+    throw new Error(
+      `${deploymentFile} does not match its declared chainId ${chainId}`,
+    );
+  }
+
+  if (deployedContracts[chainId]) {
+    throw new Error(`Duplicate deployment for chainId ${chainId}`);
   }
 
   deployedContracts[chainId] = Object.fromEntries(
@@ -43,8 +53,14 @@ for (const deploymentFile of deploymentFiles) {
       const artifact = JSON.parse(fs.readFileSync(artifactFile, "utf8"));
       const address = deployment[contractName];
 
-      if (!address) {
-        throw new Error(`${contractName} address missing from ${deploymentFile}`);
+      if (!addressPattern.test(address) || /^0x0{40}$/i.test(address)) {
+        throw new Error(
+          `${contractName} has an invalid address in ${deploymentFile}`,
+        );
+      }
+
+      if (!Array.isArray(artifact.abi)) {
+        throw new Error(`${contractName} artifact does not contain an ABI`);
       }
 
       return [contractName, { address, abi: artifact.abi }];
